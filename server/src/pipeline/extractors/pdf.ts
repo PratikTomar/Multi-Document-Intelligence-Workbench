@@ -1,10 +1,9 @@
 /**
- * PDF text, page by page. Ported from Inkwell's extractPdfText: read the text
+ * PDF text, page by page (pdf.js via unpdf). Ported from Inkwell's extractPdfText: read the text
  * layer first (cheap, exact); only when it is too thin to be real text (a scan)
  * fall back to a vision model, if one is configured.
  */
-// The package entry point runs a self-test when imported as ESM; the lib file does not.
-import pdfParse from 'pdf-parse/lib/pdf-parse.js';
+import { extractText, getDocumentProxy } from 'unpdf';
 import { ExtractionError } from '../../errors.js';
 import type { Extraction } from '../types.js';
 
@@ -12,40 +11,24 @@ import type { Extraction } from '../types.js';
 export const SCAN_CHARS_PER_PAGE = 100;
 const MAX_PAGES = 200;
 
-/** Reads a scanned PDF; returns one string per page. Absent when no vision model is configured. */
+/** Reads a scanned PDF; returns one string per page. Absent when no vision model is available. */
 export type PdfVisionReader = (buffer: Buffer) => Promise<string[]>;
 
-interface TextItem {
-    str: string;
-    transform: number[];
-}
-interface PageData {
-    getTextContent(opts: object): Promise<{ items: TextItem[] }>;
-}
-
 async function readTextLayer(buffer: Buffer): Promise<string[]> {
-    const pages: string[] = [];
-    // pdf-parse renders pages one after another, so push order is page order.
-    const pagerender = async (page: PageData) => {
-        const content = await page.getTextContent({ normalizeWhitespace: false, disableCombineTextItems: false });
-        let lastY: number | undefined;
-        let text = '';
-        for (const item of content.items) {
-            const y = item.transform[5];
-            text += lastY === undefined || lastY === y ? item.str : `\n${item.str}`;
-            lastY = y;
-        }
-        pages.push(text);
-        return text;
-    };
     try {
-        await pdfParse(buffer, { pagerender, max: MAX_PAGES });
+        // pdf.js takes ownership of the array it is given, so pass a copy.
+        const pdf = await getDocumentProxy(new Uint8Array(buffer));
+        try {
+            const { text } = await extractText(pdf, { mergePages: false });
+            return text.slice(0, MAX_PAGES);
+        } finally {
+            await pdf.loadingTask.destroy();
+        }
     } catch (err) {
-        const why = err instanceof Error ? err.message : String(err);
-        if (/password/i.test(why)) throw new ExtractionError('The PDF is password-protected.');
+        const name = err instanceof Error ? err.name : '';
+        if (name === 'PasswordException') throw new ExtractionError('The PDF is password-protected.');
         throw new ExtractionError('The PDF could not be read. It may be damaged.');
     }
-    return pages;
 }
 
 export async function extractPdf(buffer: Buffer, vision?: PdfVisionReader): Promise<Extraction> {

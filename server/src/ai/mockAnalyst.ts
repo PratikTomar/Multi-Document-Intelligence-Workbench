@@ -12,7 +12,7 @@ import type { Analyst, CrossRequest, FactLine, RawCross, RawFact } from './types
 import { fold, humanize, normalizeValue, toSnake, tokenize } from '../lib/text.js';
 
 const LABEL_LINE = /^\s*([A-Za-z][A-Za-z0-9 ()/&.'-]{1,48}?)\s*[:=]\s*(.*)$/;
-const BLANK = /^(|\(blank\)|n\/?a|none|nil|-+|—|not provided|not stated|tbc|tbd|pending|unknown)$/i;
+const BLANK = /^(|n\/?a|none|nil|-+|—|not provided|not stated|tbc|tbd|pending|unknown)$/i;
 
 const KEY_SYNONYMS: Record<string, string> = {
     licence_no: 'licence_number', license_number: 'licence_number', license_no: 'licence_number',
@@ -121,7 +121,7 @@ export function createMockAnalyst(): Analyst {
                     if (!m) continue;
                     const key = canonicalKey(m[1]!);
                     if (!key || /^(page|http|https)$/.test(key)) continue;
-                    facts.push({ key, value: m[2]!.trim() || '(blank)', segmentId: segment.id, quote: line.trim().slice(0, 200) });
+                    facts.push({ key, value: m[2]!.trim(), segmentId: segment.id, quote: line.trim().slice(0, 200) });
                     if (facts.length >= 60) return facts;
                 }
             }

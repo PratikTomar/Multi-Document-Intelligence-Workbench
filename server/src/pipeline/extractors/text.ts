@@ -9,7 +9,7 @@ export function extractText(buffer: Buffer): Extraction {
     const text = decodeText(buffer);
     if (text === null || !text.trim()) throw new ExtractionError('The file has no readable text.');
 
-    const lines = text.replace(/\r\n?/g, '\n').split('\n');
+    const lines = text.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
     const units: TextUnit[] = [];
     let start = 0;
     let block: string[] = [];

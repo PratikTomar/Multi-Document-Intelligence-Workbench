@@ -14,7 +14,8 @@ export const RawFactsSchema = z.object({
         .array(
             z.object({
                 key: text(80).min(1),
-                value: text(500).min(1),
+                // Empty means the document has the field but leaves it blank.
+                value: text(500),
                 segmentId: text(40),
                 quote: text(400),
             }),
