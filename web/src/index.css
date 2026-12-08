@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors
+            focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500
+            disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .btn-primary { @apply btn bg-accent-600 text-white hover:bg-accent-700; }
+    .btn-ghost { @apply btn bg-transparent text-slate-700 hover:bg-slate-100; }
+    .card { @apply rounded-xl border border-slate-200 bg-white; }
+    .focus-ring { @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+}
