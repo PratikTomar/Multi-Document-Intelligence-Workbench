@@ -3,7 +3,6 @@ dist/
 coverage/
 .env
 *.log
-data/*.db
-data/*.db-*
+data/
 .DS_Store
 Thumbs.db
