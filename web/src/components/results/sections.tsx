@@ -102,7 +102,7 @@ export function DiscrepanciesSection({ r }: { r: AnalysisResult }) {
                 <li key={d.id} className="rounded-lg border border-slate-200 p-4">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className={`rounded px-1.5 py-0.5 text-xs font-semibold uppercase ${SEVERITY[d.severity]}`}>{d.severity}</span>
-                        <h3 className="min-w-0 flex-1 font-semibold">{d.title}</h3>
+                        <h3 className="order-last min-w-0 basis-full font-semibold sm:order-none sm:basis-auto sm:flex-1">{d.title}</h3>
                         <OriginTag origin={d.origin} />
                     </div>
                     <p className="mt-2 text-[17px] leading-relaxed text-slate-700">{d.detail}</p>
@@ -121,7 +121,7 @@ export function MissingSection({ r }: { r: AnalysisResult }) {
             {r.missingInformation.map((m) => (
                 <li key={m.id} className="rounded-lg border border-slate-200 p-4">
                     <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="min-w-0 flex-1 font-semibold">{m.item}</h3>
+                        <h3 className="order-last min-w-0 basis-full font-semibold sm:order-none sm:basis-auto sm:flex-1">{m.item}</h3>
                         <OriginTag origin={m.origin} />
                     </div>
                     {m.missingFrom.length > 0 && (

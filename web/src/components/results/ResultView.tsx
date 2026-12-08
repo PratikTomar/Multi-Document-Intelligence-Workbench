@@ -28,7 +28,7 @@ export function ResultView({ result: r }: { result: AnalysisResult }) {
     return (
         <article className="card p-5" aria-labelledby="result-heading">
             <header className="flex flex-wrap items-start gap-3">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
                     <h2 id="result-heading" className="text-lg font-semibold break-words">{r.instruction}</h2>
                     <p className="mt-1 text-sm text-slate-500">
                         {new Date(r.createdAt).toLocaleString()} · {processed} of {r.documents.length} documents analysed · analyst: {r.provider}
